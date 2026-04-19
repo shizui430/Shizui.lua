@@ -2015,10 +2015,10 @@ end})
 
 
 local DelayConfig = {
-    ["Normal Attack"] = 0.25,
-    ["Fast Attack"] = 0.15,
-    ["Super Fast Attack"] = 0.05,
-    ["Orange Attack"] = 0.1
+    ["Normal Attack"] = 0.0,
+    ["Fast Attack"] = 0.0,
+    ["Super Fast Attack"] = 0.00,
+    ["Orange Attack"] = 0.0
 }
 
 spawn(function()
@@ -2338,67 +2338,7 @@ spawn(function()
     end)
   end
 end)
-Tabs.Main:AddSection({"Easter Events"})
-Tabs.Main:AddButton({
-    Name = "Open Easter Shop",
-    Description = "",
-    Callback = function()
-        -- Sử dụng pcall để tránh lỗi văng script nếu game chưa load kịp Module
-        local success, EventShop = pcall(function()
-            return require(game:GetService("ReplicatedStorage"):WaitForChild("Controllers"):WaitForChild("UI"):WaitForChild("EventShop"))
-        end)
-
-        if success and EventShop and EventShop.Open then
-            EventShop:Open("Easter2026")
-        else
-            -- Thông báo lỗi nhẹ nhàng nếu không tìm thấy
-            warn("Không thể mở Easter Shop. Có thể game đã cập nhật hoặc sai đường dẫn Module.")
-        end
-    end
 })
-local RS = game:GetService("ReplicatedStorage")
-local CS = game:GetService("CollectionService")
-local Net = require(RS.Controllers.UI.EasterCodex.EasterNetwork)
-local Remote = RS.Modules.Net:WaitForChild("RE/EasterServiceRE")
-local plr = game.Players.LocalPlayer
-
-FarmEggToggle = Tabs.Main:AddToggle({
-    Name = "Auto Collect Egg Nearest", 
-    Description = "",
-    Default = false,
-    Callback = function(Value)
-        _G.FarmEgg = Value
-    end
-})
-
-local function hrp()
-    local c = plr.Character
-    return c and c:FindFirstChild("HumanoidRootPart")
-end
-
-task.spawn(function()
-    while task.wait(0.2) do
-        -- Kiểm tra điều kiện: Nếu tắt Toggle thì bỏ qua vòng lặp
-        if not _G.FarmEgg then continue end
-
-        local root = hrp()
-        if not root then continue end
-
-        for _, obj in pairs(CS:GetTagged("EasterEgg26")) do
-            local uid = obj:GetAttribute("UID")
-            local cf = obj:GetAttribute("CFrame")
-            local state = Net.Streaming[uid] and Net.Streaming[uid].State
-
-            if uid and cf and state ~= "Collected" then
-                local pos = cf.Position + Vector3.new(0, 2, 0) -- offset nhẹ tránh kẹt
-
-                root.CFrame = CFrame.new(pos)
-
-                print("COLLECT:", uid, state)
-
-                Remote:FireServer("CollectEgg", {
-                    UID = uid,
-                    Additional = {}
                 })
             end
         end
